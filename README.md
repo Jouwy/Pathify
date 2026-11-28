@@ -80,4 +80,3 @@ curl --fail-with-body -sS http://127.0.0.1:5173/api/assistant \
 
 A successful request returns `answer` and `sources` JSON. A `503` means live guidance is disabled. A `502` means the upstream request or response validation failed. Demo guidance and quizzes remain available in either case. Keep `.env` local and use `.env.example` for shared setup instructions.
 
-See [DEMO.md](DEMO.md) for the 60-second run of show, [BUILD_NOTES.md](BUILD_NOTES.md) for implementation and limitations, and [PITCH_OUTLINE.md](PITCH_OUTLINE.md) for the three-slide pitch.
