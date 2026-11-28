@@ -1,6 +1,6 @@
 # Pathify
 
-Pathify is a university study workspace built for the Shanghai Impact Hackathon. It turns lecture PDFs into a study roadmap, lessons linked to source pages, and quizzes with feedback.
+Pathify is a university study workspace built for the [2026 Shanghai Impact Hackathon](https://luma.com/nx0iceok), organized by [The Impact Room](https://www.theimpactroom.co/) and presented by The Arch. It turns lecture PDFs into a study roadmap, lessons linked to source pages, and quizzes with feedback.
 
 **Try the built-in sample first.** Data Structures & Algorithms (CS301) includes five prewritten chapters, lecture PDFs, worked examples, and quizzes. It runs without an account, Canvas token, or AI API key.
 
@@ -64,6 +64,8 @@ Generated topics include learning objectives, references to source pages, and le
 Uploads are limited to **10 MB, 100 pages, and 60,000 extracted characters**. Image-only scans need OCR before upload. Pathify keeps the original PDFs, extracted text, generated study materials, and page references in the local `.coursepath-data/` folder.
 
 ## Optional SJTU Canvas integration
+
+Sign in to [SJTU Canvas](https://oc.sjtu.edu.cn/) to access your enrolled courses and manage your personal access token.
 
 If you have an authorized SJTU Canvas account, copy [`.env.example`](.env.example) to `.env` in the project root if the file doesn’t already exist. Set the following values and restart the dev server.
 
