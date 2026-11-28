@@ -1,0 +1,1206 @@
+[
+  {
+    "id": "CS301",
+    "title": "Data Structures & Algorithms",
+    "shortTitle": "Data Structures",
+    "color": "mint",
+    "description": "Learn how to organize data, choose efficient operations, and reason about how algorithms scale.",
+    "objectives": [
+      "Compare common data structures and their operation costs.",
+      "Trace searching and traversal algorithms.",
+      "Reason about worst-case running time."
+    ],
+    "chapters": [
+      {
+        "id": "arrays-complexity",
+        "title": "Arrays & Complexity Basics",
+        "description": "Use zero-based indexing and compare how common array operations scale.",
+        "minutes": 15,
+        "prerequisites": [],
+        "objectives": [
+          "Read and update an array element by index.",
+          "Distinguish constant time from linear time.",
+          "Explain the cost of inserting into the middle of an array."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Indexing and operation costs",
+            "body": "An array stores a sequence of elements. In a conventional contiguous array, each fixed-width slot has a position starting at index 0. Reading or updating a known valid index takes constant time, O(1), because its address can be computed directly. Scanning for an arbitrary value in an unsorted array may inspect all n positions, so the worst case is O(n)."
+          },
+          {
+            "id": "example",
+            "title": "Tracing an insertion",
+            "body": "In [4, 9, 12, 15], the value at index 2 is 12. With spare capacity, inserting 7 at index 1 means moving 15, 12, and 9 one position right, in that order, before writing 7. The result is [4, 7, 9, 12, 15]. An insertion near the beginning can shift almost the whole array. Copying right to left keeps a value from being overwritten before you move it. The table shows temporary copies in the physical slots during the shift."
+          },
+          {
+            "id": "detail",
+            "title": "Capacity and growth",
+            "body": "A dynamic array may reserve extra capacity. Appending is O(1) amortized when capacity grows geometrically, but one append can cost O(n) if the array must allocate a new block and copy its existing elements. Worst-case and amortized bounds answer different questions. With spare capacity, inserting at index i in a logical array of length n shifts n - i existing elements. Appending shifts zero existing elements."
+          }
+        ],
+        "lesson": {
+          "summary": "A known array index gives direct access in O(1). Searching without ordering or another index can require a linear scan. Inserting in the middle may shift the suffix.",
+          "example": "In [4, 9, 12, 15], index 2 holds 12. Insert 7 at index 1 by shifting the suffix right, starting with 15. The result is [4, 7, 9, 12, 15].",
+          "steps": [
+            "Label the positions starting at zero.",
+            "To read a known position, access its slot directly.",
+            "For insertion with spare capacity, shift the affected suffix from right to left and fill the gap."
+          ]
+        },
+        "exercise": {
+          "prompt": "With spare capacity, how many existing elements move if you insert 2 at index 0 of [4, 9, 12]?",
+          "answer": "Three. Copy 12, then 9, then 4 one slot to the right. Write 2 at index 0 to get [2, 4, 9, 12]."
+        },
+        "focus": {
+          "overload": {
+            "text": "Focus on one lookup. Find index 2 in [4, 9, 12, 15].",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "Think of numbered lockers. Reading locker 2 takes one lookup. Making a gap in a packed row requires moving the lockers to its right.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Write 0, 1, 2, 3 above [4, 9, 12, 15]. Now point to the value matching index 2.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "What value is at index 2 in [4, 9, 12, 15]?",
+            "options": [
+              "9",
+              "12",
+              "15",
+              "4"
+            ],
+            "correct": 1,
+            "explanation": "Zero-based indexing assigns 4 to index 0, 9 to index 1, and 12 to index 2.",
+            "source": "example"
+          },
+          {
+            "prompt": "How does the cost of reading a known valid array index grow with n?",
+            "options": [
+              "O(1)",
+              "O(log n)",
+              "O(n)",
+              "O(n²)"
+            ],
+            "correct": 0,
+            "explanation": "The slot address is computed directly from the index. No scan is needed.",
+            "source": "concept"
+          },
+          {
+            "prompt": "With spare capacity, what work is needed to insert at the start of a packed array?",
+            "options": [
+              "Sort the array",
+              "Move only the last element",
+              "Shift all existing elements one slot right",
+              "Swap the first and last elements"
+            ],
+            "correct": 2,
+            "explanation": "Every existing value must shift right by one position to preserve its order.",
+            "source": "example"
+          }
+        ],
+        "workedExample": {
+          "title": "Insert 7 at index 1 with spare capacity",
+          "headers": [
+            "Action",
+            "Physical slots from index 0"
+          ],
+          "rows": [
+            [
+              "Start",
+              "[4, 9, 12, 15, empty]"
+            ],
+            [
+              "Copy slot 3 to slot 4",
+              "[4, 9, 12, 15, 15]"
+            ],
+            [
+              "Copy slot 2 to slot 3",
+              "[4, 9, 12, 12, 15]"
+            ],
+            [
+              "Copy slot 1 to slot 2",
+              "[4, 9, 9, 12, 15]"
+            ],
+            [
+              "Write 7 to slot 1",
+              "[4, 7, 9, 12, 15]"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "binary-search",
+        "title": "Binary Search",
+        "description": "Find a target in a sorted array by ruling out at least half of the remaining candidates after every missed comparison.",
+        "minutes": 20,
+        "prerequisites": [
+          "arrays-complexity"
+        ],
+        "objectives": [
+          "Explain why binary search needs sorted input.",
+          "Compute the middle index and update the candidate interval.",
+          "Trace a search and explain its O(log n) worst-case time."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "The sorted-input rule",
+            "body": "Binary search on an ascending array keeps an inclusive interval [low, high] that contains every remaining candidate. Compare the target with the middle value. If it is smaller, sorted order rules out the middle and everything to its right. If it is larger, sorted order rules out the middle and everything to its left. This guarantee does not hold for unsorted input."
+          },
+          {
+            "id": "example",
+            "title": "Worked trace and midpoint",
+            "body": "Find 23 in [3, 7, 11, 16, 23, 29, 34]. With zero-based indices and inclusive bounds, start at [0, 6]. Use mid = low + floor((high - low) / 2) at each comparison. The trace below shows how each comparison changes the interval."
+          },
+          {
+            "id": "detail",
+            "title": "Stopping and runtime",
+            "body": "After a miss, exclude the tested slot with mid + 1 or mid - 1. The search stops on a match or when low > high. An empty array starts with low = 0 and high = -1, so no value is read. For n ≥ 1, after each miss at most floor(n / 2) of the current n candidates remain. The worst case is floor(log₂ n) + 1 comparisons, or O(log n) time. Iterative binary search uses O(1) extra space. With duplicates, a basic search may return any matching index."
+          }
+        ],
+        "lesson": {
+          "summary": "Binary search compares the target with the middle element of a sorted array. One comparison tells you which half can still contain the target. Continue until you find a match or the interval is empty.",
+          "example": "Find 23 in [3, 7, 11, 16, 23, 29, 34]. Index 3 holds 16. Since 23 is larger, keep indices 4 through 6. Index 5 holds 29, so keep only index 4. Its value is 23.",
+          "steps": [
+            "Start with low = 0 and high = length − 1.",
+            "While low ≤ high, calculate mid = low + floor((high − low) / 2).",
+            "Return mid on a match. If the target is larger, set low = mid + 1. If it is smaller, set high = mid − 1.",
+            "If low > high, the target is absent."
+          ]
+        },
+        "exercise": {
+          "prompt": "Trace a search for 24 in [3, 7, 11, 16, 23, 29, 34]. When does the interval become empty?",
+          "answer": "Compare 24 with 16, 29, then 23. The last miss sets low to 5 while high stays at 4. Since low > high, 24 is absent."
+        },
+        "focus": {
+          "overload": {
+            "text": "Work on just the first comparison. In [3, 7, 11, 16, 23, 29, 34], the middle value is 16. Decide whether 23 is smaller or larger than 16.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "Try [2, 5, 8] with target 8. The middle value is 5. Because every value on its left is smaller than 5, the only possible match is to its right.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Label [3, 7, 11, 16, 23, 29, 34] with indices 0 through 6. Find the middle index with floor((0 + 6) / 2). Point to the value in that slot.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "Which input guarantees that ordinary binary search can rule out half the candidates after a comparison?",
+            "options": [
+              "An array with no duplicate values",
+              "An array sorted in ascending order",
+              "An array with an even length",
+              "An array with the target at either end"
+            ],
+            "correct": 1,
+            "explanation": "Ascending order guarantees the values to the left of mid are no larger and those to the right are no smaller. Distinct values alone cannot give that guarantee.",
+            "source": "concept"
+          },
+          {
+            "prompt": "For low = 2 and high = 7, what midpoint index does low + floor((high − low) / 2) give?",
+            "options": [
+              "3",
+              "4",
+              "5",
+              "6"
+            ],
+            "correct": 1,
+            "explanation": "The calculation is 2 + floor(5 / 2) = 2 + 2 = 4.",
+            "source": "example"
+          },
+          {
+            "prompt": "Searching for 15, you compare it with value 12 at index 3 in the current interval [0, 6]. Which interval comes next?",
+            "options": [
+              "[0, 2]",
+              "[0, 3]",
+              "[3, 6]",
+              "[4, 6]"
+            ],
+            "correct": 3,
+            "explanation": "The target is larger, so indices 0 through 3 are ruled out. Set low = mid + 1 = 4 and keep high = 6.",
+            "source": "example"
+          },
+          {
+            "prompt": "If the array length doubles, how does the maximum number of midpoint comparisons change?",
+            "options": [
+              "It roughly doubles",
+              "It increases by one",
+              "It stays exactly the same",
+              "It grows by the original array length"
+            ],
+            "correct": 1,
+            "explanation": "Each miss leaves at most half of the candidates. For a nonempty array of length n, the worst case is floor(log₂ n) + 1 comparisons. Doubling n adds exactly one to this bound.",
+            "source": "detail"
+          }
+        ],
+        "workedExample": {
+          "title": "Find 23 in a sorted array",
+          "values": [
+            3,
+            7,
+            11,
+            16,
+            23,
+            29,
+            34
+          ],
+          "target": 23,
+          "steps": [
+            {
+              "low": 0,
+              "high": 6,
+              "mid": 3,
+              "explanation": "23 is greater than 16. Discard indices 0 through 3 and move low to 4."
+            },
+            {
+              "low": 4,
+              "high": 6,
+              "mid": 5,
+              "explanation": "23 is less than 29. Discard indices 5 and 6 and move high to 4."
+            },
+            {
+              "low": 4,
+              "high": 4,
+              "mid": 4,
+              "explanation": "23 equals the middle value. Return index 4."
+            }
+          ]
+        }
+      },
+      {
+        "id": "linked-lists",
+        "title": "Linked Lists",
+        "description": "Trace nodes and links, then update a singly linked list without losing its remaining elements.",
+        "minutes": 15,
+        "prerequisites": [
+          "arrays-complexity"
+        ],
+        "objectives": [
+          "Identify a head, a node and a next link.",
+          "Insert after a known node.",
+          "Compare list traversal and indexed array access."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Nodes and links",
+            "body": "A singly linked list contains nodes, each storing a value and a reference to the next node. The head points to the first node. The last node points to null. To reach index k from the head, follow k links, so random position access is O(n) in the worst case."
+          },
+          {
+            "id": "example",
+            "title": "Insert after a known node",
+            "body": "To insert B after A in A → C → null, first set B.next to A.next, which is C. Then set A.next to B. The result is A → B → C → null. This update is O(1) once A is known. Finding A first may take O(n)."
+          },
+          {
+            "id": "detail",
+            "title": "Deletion and the head",
+            "body": "To remove a node after a known predecessor, set predecessor.next to the removed node’s successor. Removing the head is a separate case because the head reference itself must be updated. An empty list has a null head. A next link can tell you the successor, but it cannot tell you the predecessor in a singly linked list. When no predecessor reference is available, finding it may require a scan from the head."
+          }
+        ],
+        "lesson": {
+          "summary": "A singly linked list follows next links from a head. Insertion after a known node is constant time, and locating that node may require a traversal.",
+          "example": "Start with A → C. Save C by setting B.next = A.next, then set A.next = B. The list is now A → B → C.",
+          "steps": [
+            "Locate the node that will precede the insertion.",
+            "Point the new node at the predecessor’s original successor.",
+            "Point the predecessor at the new node."
+          ]
+        },
+        "exercise": {
+          "prompt": "How do you remove C from A → B → C → D when you already have node B?",
+          "answer": "Read C as B.next, then set B.next to C.next, which is D. Starting at A now visits A, B, and D."
+        },
+        "focus": {
+          "overload": {
+            "text": "Find only the head and the first next link in A → C.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "Treat an arrow as a reference. Before replacing A’s arrow to C, attach B’s arrow to C.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Draw A and C as boxes and connect A to C. Draw B between them and add an arrow from B to C first.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "In A → C → null, what is C.next?",
+            "options": [
+              "A",
+              "C",
+              "null",
+              "the head"
+            ],
+            "correct": 2,
+            "explanation": "The final node has no successor, so its next link is null.",
+            "source": "concept"
+          },
+          {
+            "prompt": "What is the safe first assignment when inserting B after A in A → C?",
+            "options": [
+              "C.next = B",
+              "A.next = null",
+              "B.next = A",
+              "B.next = A.next"
+            ],
+            "correct": 3,
+            "explanation": "This preserves the link to C before A.next is updated.",
+            "source": "example"
+          },
+          {
+            "prompt": "What is the worst-case time to find a node by its numeric position in a singly linked list?",
+            "options": [
+              "O(1)",
+              "O(log n)",
+              "O(n)",
+              "O(n²)"
+            ],
+            "correct": 2,
+            "explanation": "A position near the end requires following nearly every link.",
+            "source": "concept"
+          }
+        ],
+        "workedExample": {
+          "title": "Insert B immediately after A",
+          "headers": [
+            "Assignment",
+            "Chain reachable from A",
+            "B.next"
+          ],
+          "rows": [
+            [
+              "Before insertion",
+              "A → C → null",
+              "null"
+            ],
+            [
+              "B.next = A.next",
+              "A → C → null",
+              "C"
+            ],
+            [
+              "A.next = B",
+              "A → B → C → null",
+              "C"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "stacks-queues",
+        "title": "Stacks & Queues",
+        "description": "Follow the order in which items leave a stack or a queue.",
+        "minutes": 15,
+        "prerequisites": [
+          "arrays-complexity",
+          "linked-lists"
+        ],
+        "objectives": [
+          "Trace push and pop operations.",
+          "Trace enqueue and dequeue operations.",
+          "Choose a stack or queue for a simple task."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Removal order",
+            "body": "A stack is last in, first out (LIFO). Push adds to its top, and pop removes the top element. A queue is first in, first out (FIFO). Enqueue adds at the back, and dequeue removes from the front. A peek reads the next element to remove without removing it."
+          },
+          {
+            "id": "example",
+            "title": "The same arrivals, two outcomes",
+            "body": "Insert A, then B, then C. A stack pops C first, then B, then A. A queue dequeues A first, then B, then C. Undo operations often use stacks, while tasks served in arrival order use queues."
+          },
+          {
+            "id": "detail",
+            "title": "Avoid shifting every queue element",
+            "body": "An array-based queue can use a circular buffer to move front and back indices without shifting the elements on every removal. A linked queue with both head and tail references can also enqueue and dequeue in constant time. A circular buffer tracks the occupied slots, for example with a size counter, since front and back indices alone can be ambiguous when they coincide. Always check for an empty structure before attempting removal."
+          }
+        ],
+        "lesson": {
+          "summary": "Stacks remove the most recent item. Queues remove the oldest item. Pick the structure based on the order the next item needs to leave.",
+          "example": "Add A, B, and C in that order. Popping returns C in a stack. Dequeuing returns A in a queue.",
+          "steps": [
+            "Write arrivals from oldest to newest.",
+            "For a stack, remove from the newest end.",
+            "For a queue, remove from the oldest end."
+          ]
+        },
+        "exercise": {
+          "prompt": "Enqueue A, B, C, then dequeue once and enqueue D. What comes out next?",
+          "answer": "B. Before the first dequeue, the queue is [A, B, C] from front to back. After removing A and adding D, it is [B, C, D], so B leaves next."
+        },
+        "focus": {
+          "overload": {
+            "text": "Track only the next item to leave. If A and B enter a queue, A leaves first.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "Picture two tasks waiting in a line. A joined before B, so A is at the front.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Write A, B, C in arrival order. Circle A for a queue or C for a stack.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "Push A, then B, then C onto a stack. What does the first pop return?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "No item"
+            ],
+            "correct": 2,
+            "explanation": "C was pushed most recently, so it is on top.",
+            "source": "example"
+          },
+          {
+            "prompt": "Enqueue A, B, and C. Dequeue once, then enqueue D. What is at the front?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "correct": 1,
+            "explanation": "A was removed and D joined at the back, leaving B at the front.",
+            "source": "example"
+          },
+          {
+            "prompt": "Which structure naturally supports undoing the most recent edit first?",
+            "options": [
+              "A FIFO queue",
+              "A sorted array",
+              "A LIFO stack",
+              "A min-priority queue"
+            ],
+            "correct": 2,
+            "explanation": "Undo removes the newest retained edit, matching LIFO.",
+            "source": "example"
+          }
+        ],
+        "workedExample": {
+          "title": "Remove A, B, and C after inserting them in that order",
+          "headers": [
+            "Removal",
+            "Stack (top first)",
+            "Queue (front first)"
+          ],
+          "rows": [
+            [
+              "First",
+              "C",
+              "A"
+            ],
+            [
+              "Second",
+              "B",
+              "B"
+            ],
+            [
+              "Third",
+              "A",
+              "C"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "trees-traversal",
+        "title": "Trees & Traversal",
+        "description": "Visit a binary tree systematically with depth-first and breadth-first traversals.",
+        "minutes": 20,
+        "prerequisites": [
+          "stacks-queues"
+        ],
+        "objectives": [
+          "Identify roots, children and leaves.",
+          "Trace preorder, inorder and postorder.",
+          "Use a queue to reason about level-order traversal."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Three depth-first orders",
+            "body": "A rooted tree starts at a root. A node with no children is a leaf. For a binary tree, preorder visits root, left subtree, then right subtree. Inorder visits left subtree, root, then right subtree. Postorder visits left subtree, right subtree, then root. An empty subtree contributes no nodes."
+          },
+          {
+            "id": "example",
+            "title": "A four-node trace",
+            "body": "A is the root. Its left child is B and its right child is C. B has a left child D. Preorder gives A, B, D, C. Inorder gives D, B, A, C. Postorder gives D, B, C, A. Level order gives A, B, C, D when children are enqueued left-first."
+          },
+          {
+            "id": "detail",
+            "title": "Depth-first and level order",
+            "body": "A recursive depth-first traversal uses stack space proportional to the height of the tree. Level order visits by depth using a queue, enqueuing each node’s children after it is removed. Both take O(n) time when each of the n nodes is processed once. The breadth-first queue uses O(w) space where w is the maximum number of nodes at any one depth. It may temporarily hold nodes from two adjacent depths."
+          }
+        ],
+        "lesson": {
+          "summary": "Depth-first orders differ in when they visit the root relative to its subtrees. Level order uses a queue to visit all nodes at one depth before the next depth.",
+          "example": "For root A with children B and C, and D below B on the left, preorder is A, B, D, C. Level order is A, B, C, D.",
+          "steps": [
+            "Name the root and identify the left and right subtrees.",
+            "For preorder, record the root immediately.",
+            "Apply the same rule recursively to the left subtree, then to the right."
+          ]
+        },
+        "exercise": {
+          "prompt": "If you traverse the sample tree in postorder, which node is last?",
+          "answer": "A. Visit the left subtree in postorder (D, B), then the right subtree (C), and finally their root (A)."
+        },
+        "focus": {
+          "overload": {
+            "text": "Look only for the root. In the example tree, it is A.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "Level order reads the tree in rows from top to bottom. In the example, A is on the first row, B and C on the second, and D on the third.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Write A at the top. Under it, place B on the left and C on the right. Put D under B.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "Which order is preorder?",
+            "options": [
+              "Left, root, right",
+              "Root, left, right",
+              "Left, right, root",
+              "Right, root, left"
+            ],
+            "correct": 1,
+            "explanation": "Preorder visits the root before either subtree.",
+            "source": "concept"
+          },
+          {
+            "prompt": "A has children B and C. B has left child D. With left-first enqueueing, what is the level order?",
+            "options": [
+              "A, B, D, C",
+              "D, B, A, C",
+              "A, B, C, D",
+              "D, B, C, A"
+            ],
+            "correct": 2,
+            "explanation": "The queue visits all of A’s children before visiting its grandchild D.",
+            "source": "example"
+          },
+          {
+            "prompt": "Which node is visited last in postorder on a nonempty tree?",
+            "options": [
+              "The root",
+              "The first leaf",
+              "The leftmost node",
+              "The first right child"
+            ],
+            "correct": 0,
+            "explanation": "Postorder visits both subtrees before the root.",
+            "source": "concept"
+          }
+        ],
+        "workedExample": {
+          "title": "Traversal orders for the four-node tree",
+          "headers": [
+            "Traversal",
+            "Rule",
+            "Visit order"
+          ],
+          "rows": [
+            [
+              "Preorder",
+              "Root, left, right",
+              "A, B, D, C"
+            ],
+            [
+              "Inorder",
+              "Left, root, right",
+              "D, B, A, C"
+            ],
+            [
+              "Postorder",
+              "Left, right, root",
+              "D, B, C, A"
+            ],
+            [
+              "Level order",
+              "By depth, left child enqueued first",
+              "A, B, C, D"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "CS305",
+    "title": "Database Systems",
+    "shortTitle": "Database Systems",
+    "color": "blue",
+    "description": "Model related information and retrieve it with relational queries.",
+    "objectives": [
+      "Use keys to model relationships.",
+      "Predict the results of simple SQL joins."
+    ],
+    "chapters": [
+      {
+        "id": "relational-keys",
+        "title": "Relational Tables & Keys",
+        "description": "Identify rows and connect tables through keys.",
+        "minutes": 10,
+        "prerequisites": [],
+        "objectives": [
+          "Distinguish primary and foreign keys."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Core idea",
+            "body": "A primary key uniquely identifies a row and cannot be null. A foreign key constrains values to match a referenced key in another table, except where null is allowed."
+          },
+          {
+            "id": "example",
+            "title": "Worked example",
+            "body": "In Courses(code) and Enrollments(student_id, course_code), Courses.code identifies one course. Enrollments.course_code can reference it, and multiple enrollments may reference the same course."
+          }
+        ],
+        "lesson": {
+          "summary": "A primary key uniquely identifies a row and cannot be null. A foreign key constrains values to match a referenced key in another table, except where null is allowed.",
+          "example": "In Courses(code) and Enrollments(student_id, course_code), Courses.code identifies one course. Enrollments.course_code can reference it, and multiple enrollments may reference the same course.",
+          "steps": [
+            "Locate the column that uniquely identifies a course.",
+            "Find the matching column in Enrollments.",
+            "Follow its value to the referenced course."
+          ]
+        },
+        "exercise": {
+          "prompt": "Which column in Enrollments references Courses.code?",
+          "answer": "Enrollments.course_code references Courses.code. Many enrollment rows may share the same course code."
+        },
+        "focus": {
+          "overload": {
+            "text": "Look at Courses first. Its code column uniquely identifies a row.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "The course code works like a label. Several enrollment rows can point to the same labeled course.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Underline Courses.code, then match it with Enrollments.course_code.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "Which column in Enrollments references Courses.code?",
+            "options": [
+              "student_id",
+              "course_code",
+              "Both columns"
+            ],
+            "correct": 1,
+            "explanation": "Enrollments.course_code references Courses.code. Many enrollment rows may share the same course code.",
+            "source": "example"
+          }
+        ]
+      },
+      {
+        "id": "sql-joins",
+        "title": "SQL Joins",
+        "description": "Combine related rows using a join condition.",
+        "minutes": 10,
+        "prerequisites": [
+          "relational-keys"
+        ],
+        "objectives": [
+          "Predict which rows an inner join returns."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Core idea",
+            "body": "An inner join returns row pairs that satisfy its ON condition. An unmatched row contributes no result."
+          },
+          {
+            "id": "example",
+            "title": "Worked example",
+            "body": "Courses has CS301 and CS305. Enrollments contains one row with course_code CS301. An inner join on course code returns one matched pair. CS305 has no matching enrollment."
+          }
+        ],
+        "lesson": {
+          "summary": "An inner join returns row pairs that satisfy its ON condition. An unmatched row contributes no result.",
+          "example": "Courses has CS301 and CS305. Enrollments contains one row with course_code CS301. An inner join on course code returns one matched pair. CS305 has no matching enrollment.",
+          "steps": [
+            "Read each course code.",
+            "Pair it with every enrollment of the same code.",
+            "Keep the pairs that matched."
+          ]
+        },
+        "exercise": {
+          "prompt": "Which course is present after the example inner join?",
+          "answer": "CS301. It has a matching enrollment and CS305 has none."
+        },
+        "focus": {
+          "overload": {
+            "text": "Look for a match for CS301 first.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "An inner join keeps only pairs that share the requested value.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Circle CS301 in Courses, then find CS301 in Enrollments.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "Which course is present after the example inner join?",
+            "options": [
+              "CS301 only",
+              "CS305 only",
+              "Both courses"
+            ],
+            "correct": 0,
+            "explanation": "CS301. It has a matching enrollment and CS305 has none.",
+            "source": "example"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CS310",
+    "title": "Operating Systems",
+    "shortTitle": "Operating Systems",
+    "color": "purple",
+    "description": "Explore how operating systems organize execution and share CPU time.",
+    "objectives": [
+      "Compare process and thread resources.",
+      "Trace round-robin scheduling."
+    ],
+    "chapters": [
+      {
+        "id": "processes",
+        "title": "Processes & Threads",
+        "description": "Separate program execution from the resources it uses.",
+        "minutes": 10,
+        "prerequisites": [],
+        "objectives": [
+          "Explain which memory threads in one process share."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Core idea",
+            "body": "A process has its own address space. Threads within a process share that address space but have their own call stacks and register state."
+          },
+          {
+            "id": "example",
+            "title": "Worked example",
+            "body": "Two worker threads can read the same heap object. Their local function calls still use distinct stacks. Shared writes require coordination."
+          }
+        ],
+        "lesson": {
+          "summary": "A process has its own address space. Threads within a process share that address space but have their own call stacks and register state.",
+          "example": "Two worker threads can read the same heap object. Their local function calls still use distinct stacks. Shared writes require coordination.",
+          "steps": [
+            "Draw a single process boundary.",
+            "Place two thread stacks inside it.",
+            "Draw one shared heap inside the boundary."
+          ]
+        },
+        "exercise": {
+          "prompt": "In one process, which resource do two threads share?",
+          "answer": "They can access the same heap objects because they share the process address space."
+        },
+        "focus": {
+          "overload": {
+            "text": "Start with the heap. It belongs to the process address space.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "Two workers share the same materials but each keeps a separate record of active calls.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Draw two stacks and one shared heap inside a box labeled Process.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "In one process, which resource do two threads share?",
+            "options": [
+              "Register sets",
+              "Call stacks",
+              "Heap objects"
+            ],
+            "correct": 2,
+            "explanation": "They can access the same heap objects because they share the process address space.",
+            "source": "example"
+          }
+        ]
+      },
+      {
+        "id": "scheduling",
+        "title": "CPU Scheduling",
+        "description": "Trace a simple round-robin schedule.",
+        "minutes": 10,
+        "prerequisites": [
+          "processes"
+        ],
+        "objectives": [
+          "Predict which ready job runs after a time slice ends."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Core idea",
+            "body": "Round-robin scheduling rotates through a ready queue. An unfinished job that exhausts its time slice moves to the back of the ready queue."
+          },
+          {
+            "id": "example",
+            "title": "Worked example",
+            "body": "The ready queue is A, B, C. A runs for one slice and remains unfinished. The queue becomes B, C, A, so B runs next."
+          }
+        ],
+        "lesson": {
+          "summary": "Round-robin scheduling rotates through a ready queue. An unfinished job that exhausts its time slice moves to the back of the ready queue.",
+          "example": "The ready queue is A, B, C. A runs for one slice and remains unfinished. The queue becomes B, C, A, so B runs next.",
+          "steps": [
+            "Take the first ready job.",
+            "Run it for up to one slice.",
+            "If it is unfinished and still ready, enqueue it at the back."
+          ]
+        },
+        "exercise": {
+          "prompt": "Which job runs immediately after A in the example?",
+          "answer": "B. The unfinished A moves behind B and C."
+        },
+        "focus": {
+          "overload": {
+            "text": "Track only the first job. A starts at the front.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "Each waiting job gets a turn before an unfinished job gets another turn.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Write A, B, C, cross out A at the front and move it to the end.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "Which job runs immediately after A in the example?",
+            "options": [
+              "A",
+              "B",
+              "C"
+            ],
+            "correct": 1,
+            "explanation": "B. The unfinished A moves behind B and C.",
+            "source": "example"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "MATH220",
+    "title": "Linear Algebra",
+    "shortTitle": "Linear Algebra",
+    "color": "peach",
+    "description": "Build intuition for vector operations and transformations.",
+    "objectives": [
+      "Calculate linear combinations.",
+      "Apply simple matrix transformations."
+    ],
+    "chapters": [
+      {
+        "id": "vectors",
+        "title": "Vectors & Linear Combinations",
+        "description": "Scale and combine vectors component by component.",
+        "minutes": 10,
+        "prerequisites": [],
+        "objectives": [
+          "Compute a simple linear combination."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Core idea",
+            "body": "A linear combination multiplies each input vector by a scalar and adds the resulting vectors. Addition requires vectors of the same dimension."
+          },
+          {
+            "id": "example",
+            "title": "Worked example",
+            "body": "For u = (1, 2) and v = (3, 1), 2u = (2, 4). Adding v gives 2u + v = (5, 5)."
+          }
+        ],
+        "lesson": {
+          "summary": "A linear combination multiplies each input vector by a scalar and adds the resulting vectors. Addition requires vectors of the same dimension.",
+          "example": "For u = (1, 2) and v = (3, 1), 2u = (2, 4). Adding v gives 2u + v = (5, 5).",
+          "steps": [
+            "Multiply each component of u by 2.",
+            "Add the first components.",
+            "Add the second components."
+          ]
+        },
+        "exercise": {
+          "prompt": "What is 2u + v for the vectors in the example?",
+          "answer": "The result is (5, 5) because (2, 4) + (3, 1) = (5, 5)."
+        },
+        "focus": {
+          "overload": {
+            "text": "Compute 2u by itself first.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "Work in two columns. Scale each column of u, then add the matching column of v.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Write 2 × 1 in the first position of 2u.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "What is 2u + v for the vectors in the example?",
+            "options": [
+              "(4, 3)",
+              "(5, 5)",
+              "(5, 3)"
+            ],
+            "correct": 1,
+            "explanation": "The result is (5, 5) because (2, 4) + (3, 1) = (5, 5).",
+            "source": "example"
+          }
+        ]
+      },
+      {
+        "id": "matrix-transformations",
+        "title": "Matrix Transformations",
+        "description": "Interpret matrix multiplication as a linear map.",
+        "minutes": 10,
+        "prerequisites": [
+          "vectors"
+        ],
+        "objectives": [
+          "Apply a two-dimensional diagonal transformation."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Core idea",
+            "body": "For a matrix-vector product, take the dot product of each matrix row with the input column vector. A diagonal matrix scales the corresponding coordinates independently."
+          },
+          {
+            "id": "example",
+            "title": "Worked example",
+            "body": "The diagonal matrix with entries 2 and 3 maps the column vector (4, 5) to (8, 15)."
+          }
+        ],
+        "lesson": {
+          "summary": "For a matrix-vector product, take the dot product of each matrix row with the input column vector. A diagonal matrix scales the corresponding coordinates independently.",
+          "example": "The diagonal matrix with entries 2 and 3 maps the column vector (4, 5) to (8, 15).",
+          "steps": [
+            "Multiply 4 by the first diagonal entry.",
+            "Multiply 5 by the second diagonal entry.",
+            "Put the products in the same coordinate order."
+          ]
+        },
+        "exercise": {
+          "prompt": "Where does the example transformation send (4, 5)?",
+          "answer": "It sends (4, 5) to (8, 15) by scaling the first coordinate by 2 and the second by 3."
+        },
+        "focus": {
+          "overload": {
+            "text": "Compute only the first output coordinate.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "Each axis has its own scale factor. The x coordinate is doubled and y is tripled.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Write 2 × 4 to find the first output coordinate.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "Where does the example transformation send (4, 5)?",
+            "options": [
+              "(6, 8)",
+              "(12, 10)",
+              "(8, 15)"
+            ],
+            "correct": 2,
+            "explanation": "It sends (4, 5) to (8, 15) by scaling the first coordinate by 2 and the second by 3.",
+            "source": "example"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CS330",
+    "title": "Computer Networks",
+    "shortTitle": "Computer Networks",
+    "color": "pink",
+    "description": "Follow data through the network and transport layers.",
+    "objectives": [
+      "Understand IP forwarding decisions.",
+      "Compare TCP and UDP delivery properties."
+    ],
+    "chapters": [
+      {
+        "id": "packets",
+        "title": "Packets & Forwarding",
+        "description": "Follow a packet from one network hop to the next.",
+        "minutes": 10,
+        "prerequisites": [],
+        "objectives": [
+          "Identify the information used for IP forwarding."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Core idea",
+            "body": "An IP router consults the destination IP address and its forwarding table to select a next hop. Each router makes a local forwarding decision."
+          },
+          {
+            "id": "example",
+            "title": "Worked example",
+            "body": "A router with a route for 192.0.2.0/24 through neighbor R2 forwards a packet destined for 192.0.2.42 toward R2 if that route is the longest match."
+          }
+        ],
+        "lesson": {
+          "summary": "An IP router consults the destination IP address and its forwarding table to select a next hop. Each router makes a local forwarding decision.",
+          "example": "A router with a route for 192.0.2.0/24 through neighbor R2 forwards a packet destined for 192.0.2.42 toward R2 if that route is the longest match.",
+          "steps": [
+            "Read the destination IP address.",
+            "Find matching destination prefixes.",
+            "Choose the next hop in the most specific matching entry."
+          ]
+        },
+        "exercise": {
+          "prompt": "What does the router normally use to select the next hop?",
+          "answer": "It matches the destination IP address against forwarding-table prefixes."
+        },
+        "focus": {
+          "overload": {
+            "text": "Look only at 192.0.2.42, the destination.",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "The next hop is one local step. A route for 192.0.2.0/24 applies to 192.0.2.42.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Compare the first 24 bits of 192.0.2.42 with the route prefix.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "What does the router normally use to select the next hop?",
+            "options": [
+              "Destination IP address",
+              "HTTP response code",
+              "Packet payload text"
+            ],
+            "correct": 0,
+            "explanation": "It matches the destination IP address against forwarding-table prefixes.",
+            "source": "example"
+          }
+        ]
+      },
+      {
+        "id": "transport",
+        "title": "TCP & UDP",
+        "description": "Compare transport protocols and choose for a given application.",
+        "minutes": 10,
+        "prerequisites": [
+          "packets"
+        ],
+        "objectives": [
+          "Explain when TCP’s ordered delivery is useful."
+        ],
+        "noteSections": [
+          {
+            "id": "concept",
+            "title": "Core idea",
+            "body": "TCP provides a reliable, ordered byte stream using acknowledgments and retransmissions. UDP sends individual datagrams without built-in reliability or ordering guarantees."
+          },
+          {
+            "id": "example",
+            "title": "Worked example",
+            "body": "A file transfer typically needs all bytes in order, so TCP is one suitable choice. A live stream may instead use a UDP-based protocol that tolerates some missing packets."
+          }
+        ],
+        "lesson": {
+          "summary": "TCP provides a reliable, ordered byte stream using acknowledgments and retransmissions. UDP sends individual datagrams without built-in reliability or ordering guarantees.",
+          "example": "A file transfer typically needs all bytes in order, so TCP is one suitable choice. A live stream may instead use a UDP-based protocol that tolerates some missing packets.",
+          "steps": [
+            "Write what the application requires.",
+            "Check whether every byte must arrive in order.",
+            "Choose a transport service that meets the requirement."
+          ]
+        },
+        "exercise": {
+          "prompt": "Which protocol directly provides a reliable, ordered byte stream?",
+          "answer": "TCP provides an ordered byte stream and handles retransmission. UDP provides datagrams."
+        },
+        "focus": {
+          "overload": {
+            "text": "Ask one question. Must every byte arrive in order?",
+            "source": "concept"
+          },
+          "concept": {
+            "text": "A file transfer needs every part restored in order. TCP handles those delivery requirements.",
+            "source": "example"
+          },
+          "start": {
+            "text": "Underline “all bytes in order” in the file-transfer example.",
+            "source": "example"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "Which protocol directly provides a reliable, ordered byte stream?",
+            "options": [
+              "UDP",
+              "TCP",
+              "IP"
+            ],
+            "correct": 1,
+            "explanation": "TCP provides an ordered byte stream and handles retransmission. UDP provides datagrams.",
+            "source": "example"
+          }
+        ]
+      }
+    ]
+  }
+]
