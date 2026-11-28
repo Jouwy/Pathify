@@ -8,6 +8,8 @@ Pathify is a university study workspace built for the Shanghai Impact Hackathon.
 
 **Use your own course material.** Upload a local PDF or connect your authorized SJTU Canvas account to import a lecture PDF. Generating a new roadmap, lessons, and quizzes requires your own supported AI provider configuration.
 
+![Pathify’s My Semester dashboard, with the built-in sample course and an optional SJTU Canvas setup](docs/screenshots/my-semester.png)
+
 ## Start locally
 
 Use Node.js 22.13 or later and npm. From the project folder, run:
@@ -28,15 +30,30 @@ npm start
 
 Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Set the server's `PORT` environment variable to change this port. Run these commands from the project root.
 
-## Try the main journey
+## Try the sample course
 
-On **My Semester**, select **Try the sample course**. Open **Binary Search → Teach me from the beginning**. Select **5 minutes → Worked example**, start the session, and step through the array trace. Finish the lesson and submit the quiz to get a score and feedback. Open **My Progress** and refresh to see the saved attempt.
+1. On **My Semester**, select **Try the sample course**, then open **Binary Search**.
+2. Choose **Teach me from the beginning → 5 minutes → Worked example**, start the session, and step through the array trace.
+3. Finish the lesson and submit the quiz to see your score and feedback. Open **My Progress** to review the saved attempt.
 
 A chapter counts toward course progress after a passing assessment. Opening a chapter records a view. Finishing a lesson records study activity. The pass threshold is defined in [src/data/progress.ts](src/data/progress.ts). Progress, preferences, and quiz results are stored per browser and origin.
 
+<details>
+<summary>See the sample chapter and progress screens</summary>
+
+**Binary Search chapter**
+
+![The Binary Search chapter with learning objectives, lecture notes, and study and assessment options](docs/screenshots/binary-search.png)
+
+**My Progress after a sample quiz**
+
+![My Progress showing sample course completion and a saved Binary Search quiz result](docs/screenshots/my-progress.png)
+
+</details>
+
 ## Study from an uploaded PDF
 
-On **My Semester** or a course page, choose **Upload Course Material**, select or name a course, and upload a PDF with selectable text. The server extracts text locally. Review the extracted pages on the course page, then confirm that the text may be shared with the configured external AI provider and select **Generate AI roadmap**. Live Focus Assist asks for confirmation for each request.
+On **My Semester** or a course page, choose **Upload Course Material**, select or name a course, and upload a PDF with selectable text. The server extracts text locally. To generate new content, [configure a live AI provider](#optional-live-ai), review the extracted pages on the course page, confirm that the text may be shared with the provider, and select **Generate AI roadmap**.
 
 Each generated topic has learning objectives, source pages, lesson formats, and a reviewed quiz. Questions with an unclear or unsupported answer are flagged and excluded from scoring. A quiz is available when at least three questions pass review.
 
@@ -44,7 +61,7 @@ Uploads are limited to 10 MB, 100 pages, and 60,000 extracted characters. Image-
 
 ## Read and import PDFs from SJTU Canvas
 
-Set `CANVAS_BASE_URL=https://oc.sjtu.edu.cn` and your own `CANVAS_API_TOKEN` in the server-side `.env`, then restart the dev server. **My Semester → SJTU Canvas courses** shows your enrollments. Open a course, choose **Browse Canvas materials**, and select the lecture PDF to import. To read the original pages, choose **Open PDF**. Older imports offer **Reimport original PDF** when the original file was never saved. To generate a learning path, confirm external processing on the course page.
+If you haven't created a `.env` file, copy [`.env.example`](.env.example) to `.env` in the project root. Set `CANVAS_BASE_URL=https://oc.sjtu.edu.cn` and your own `CANVAS_API_TOKEN`, then restart the dev server. **My Semester → SJTU Canvas courses** shows your enrollments. Open a course, choose **Browse Canvas materials**, and select the lecture PDF to import. To read the original pages, choose **Open PDF**. Older imports offer **Reimport original PDF** when the original file was never saved. To generate a learning path, confirm external processing on the course page.
 
 Pathify imports each selected Canvas file once and keeps the original and its extracted text locally. It lists Canvas page titles for reference and uses only the selected PDF for learning content. Canvas download URLs and credentials stay on the server. Pathify accepts signed redirects from the selected Canvas file to the university’s documented JCloud S3 endpoint. For other verified file storage services, the optional `CANVAS_FILE_ORIGINS` server setting accepts a comma-separated list of exact HTTPS origins. Each file download uses a DNS address checked for public routing, and Canvas authentication headers are confined to the Canvas origin.
 
@@ -58,7 +75,7 @@ After changing CS301 content, regenerate the bundled PDFs with `python3 scripts/
 
 ## Optional live AI
 
-For the hackathon gateway, use a server-side `.env` in the project root. Start from `.env.example` if the file is missing.
+Use a server-side `.env` in the project root. If it doesn't exist, copy [`.env.example`](.env.example) to `.env`. Keep your `.env` and credentials local.
 
 | Variable | OpenDev Credits setting |
 |---|---|
@@ -66,18 +83,12 @@ For the hackathon gateway, use a server-side `.env` in the project root. Start f
 | `AI_BASE_URL` | `https://api.openai-next.com/v1` |
 | `AI_MODEL` | An enabled model ID from your Credits account that supports Chat Completions and JSON mode |
 
-The backend also supports the official OpenAI endpoint at `https://api.openai.com/v1`, with `gpt-4.1-mini` as its default model. The assistant sends the learner’s question and the selected chapter’s demo notes to the configured provider and renders the reply as plain text. PDF generation and PDF-based Focus Assist use the same backend configuration. [OpenDev Credits quickstart](https://credits.openai-next.com/guide/quickstart)
+The backend also supports the official OpenAI endpoint at `https://api.openai.com/v1`, with `gpt-4.1-mini` as its default model. Restart `npm run dev` after saving `.env`.
 
-### Test the live connection
+### Focus Assist
 
-Restart `npm run dev` after saving `.env`. In a lesson, open **I’m Stuck → Live AI guidance**, ask “Why can I discard the left half after comparing 23 with 16?” in Binary Search, and click **Ask with course notes**. You can also send a sample question through the same backend route from a terminal:
+In a lesson, open **I’m Stuck** to see suggested prompts or ask your own question. Conversational Focus Assist is in testing and uses the same provider configuration as PDF generation. The app explains what will be shared before you send a message. Sharing an uploaded lesson’s summary and objectives requires separate consent.
 
-```sh
-curl --fail-with-body -sS http://127.0.0.1:5173/api/assistant \
-  -H 'Content-Type: application/json' \
-  --data '{"courseId":"CS301","chapterId":"binary-search","question":"Why can I discard the left half after comparing 23 with 16?"}'
-```
+## Built with
 
-A successful request returns `answer` and `sources` JSON. A `503` means live guidance is disabled. A `502` means the upstream request or response validation failed. Demo guidance and quizzes remain available in either case. Keep `.env` local and use `.env.example` for shared setup instructions.
-
-See [DEMO.md](DEMO.md) for the 60-second run of show, [BUILD_NOTES.md](BUILD_NOTES.md) for implementation and limitations, and [PITCH_OUTLINE.md](PITCH_OUTLINE.md) for the three-slide pitch.
+React, TypeScript, Vite, Express, and PDF.js.
