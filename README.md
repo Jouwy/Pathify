@@ -10,7 +10,7 @@ Pathify is a university study workspace built for the Shanghai Impact Hackathon.
 
 ## Start locally
 
-Install Node.js **22.13 or newer** and npm. Clone or download this repository, then run these commands from the folder containing `package.json`:
+Install Node.js **22.13 or newer** and npm. Clone or download this repository and run the following commands from the folder containing `package.json`.
 
 ```sh
 npm ci
@@ -56,7 +56,7 @@ Pathify tracks chapter views, finished lessons, and quiz attempts. A chapter cou
 ## Study from an uploaded PDF
 
 1. On **My Semester** or a course page, select **Upload Course Material**, choose or name a course, and upload a PDF with selectable text.
-2. Pathify extracts the text locally. Review the extracted pages on the course page.
+2. Pathify extracts and saves the text locally. On the course page, select **Open PDF** to view the original document.
 3. To generate new study materials, [configure a live AI provider](#optional-live-ai), confirm that the extracted text can be shared with that provider, and select **Generate AI roadmap**.
 
 Generated topics include learning objectives, references to source pages, and lesson formats. Quizzes show answer explanations and exclude questions flagged as unclear or unsupported. A quiz is available when at least three questions pass review.
@@ -65,7 +65,7 @@ Uploads are limited to **10 MB, 100 pages, and 60,000 extracted characters**. Im
 
 ## Optional SJTU Canvas integration
 
-If you have an authorized SJTU Canvas account, copy [`.env.example`](.env.example) to `.env` in the project root if the file doesn’t already exist. Set these values and restart the dev server:
+If you have an authorized SJTU Canvas account, copy [`.env.example`](.env.example) to `.env` in the project root if the file doesn’t already exist. Set the following values and restart the dev server.
 
 | Variable | Value |
 | --- | --- |
@@ -74,7 +74,7 @@ If you have an authorized SJTU Canvas account, copy [`.env.example`](.env.exampl
 
 On **My Semester → SJTU Canvas courses**, open an enrolled course and select **Browse Canvas materials**. Choose a lecture PDF to import, then use **Open PDF** to view it. Older imports may offer **Reimport original PDF** if the original file was never saved.
 
-Pathify saves the selected PDF and its extracted text locally. Canvas page titles may appear for reference. AI study materials use the selected PDF after you confirm external processing.
+Pathify saves the selected PDF and its extracted text locally. Canvas page titles may appear for reference. To generate a roadmap from an imported Canvas PDF, confirm external processing and select **Generate Learning Path**.
 
 Canvas credentials stay on the server, and the bearer token is sent only to the trusted SJTU Canvas origin. The importer supports signed HTTPS redirects to the university’s JCloud storage endpoint. The optional `CANVAS_FILE_ORIGINS` setting accepts a comma-separated list of exact HTTPS origins for other verified storage services.
 
@@ -94,17 +94,17 @@ Pathify also supports the official OpenAI endpoint at `https://api.openai.com/v1
 
 ### Focus Assist
 
-In a lesson, open **I’m Stuck** to choose a suggested prompt or ask your own question. Conversational Focus Assist is in testing and uses the same provider configuration as PDF generation. The app explains what is shared when you send a message. Sharing an uploaded lesson’s summary and objectives requires separate consent.
+In a lesson, open **I’m Stuck** to choose a suggested prompt or ask your own question. Conversational Focus Assist is in testing and uses the same AI provider configuration as AI roadmap generation. The app explains what is shared when you send a message. Sharing an uploaded lesson’s summary and objectives requires separate consent.
 
 ### Test the live connection
 
-With the dev server running, check whether the backend loaded an AI configuration:
+With the dev server running, check whether the backend loaded an AI configuration.
 
 ```sh
 curl -sS http://127.0.0.1:5173/api/assistant/status
 ```
 
-A response of `{"configured":true}` means the backend loaded a configuration. To test an actual provider reply, send a sample question from the bundled Binary Search lesson:
+A response of `{"configured":true}` means the backend loaded a configuration. To test an actual provider reply, send a sample question from the bundled Binary Search lesson.
 
 ```sh
 curl --fail-with-body -sS http://127.0.0.1:5173/api/assistant/chat \
@@ -125,7 +125,7 @@ A successful response includes `answer`, `basis`, and `sharedLessonContext`. A `
 
 Use **Open lecture PDF** or **Download PDF** from a sample chapter. The PDFs, web lessons, and quiz feedback use the bundled content in [src/data/catalog.json](src/data/catalog.json).
 
-After editing the catalog, regenerate the PDFs in an environment with Python and ReportLab installed:
+After editing the catalog, you can regenerate the PDFs in an environment with Python and ReportLab installed.
 
 ```sh
 python3 scripts/generate-lecture-pdfs.py
