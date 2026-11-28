@@ -1,42 +1,44 @@
 # Pathify
 
-Your courses. Your pace. Your learning path.
+Pathify is a university study workspace built for the Shanghai Impact Hackathon. It turns lecture PDFs into a study roadmap, lessons linked to source pages, and quizzes with feedback.
 
-Pathify is a university study workspace built for the Shanghai Impact Hackathon. It turns uploaded lecture PDFs into course roadmaps, tailored study sessions, focused help, and scored assessments.
+**Try the built-in sample first.** Data Structures & Algorithms (CS301) includes five prewritten chapters, lecture PDFs, worked examples, and quizzes. It runs without an account, Canvas token, or AI API key.
 
-**Try the built-in sample first.** Data Structures & Algorithms (CS301) is a static, prewritten sample with five chapters, lecture PDFs, worked examples, and quizzes. It runs without an account or API key. The app saves your quiz attempts in the browser.
+**Use your own course material.** Upload a lecture PDF or connect an authorized SJTU Canvas account to import one. Generating new study materials requires a supported AI provider and your own API key.
 
-**Use your own course material.** Upload a local PDF or connect your authorized SJTU Canvas account to import a lecture PDF. Generating a new roadmap, lessons, and quizzes requires your own supported AI provider configuration.
-
-![Pathify’s My Semester dashboard, with the built-in sample course and an optional SJTU Canvas setup](docs/screenshots/my-semester.png)
+![Pathify’s My Semester dashboard showing the built-in sample course and optional SJTU Canvas setup](docs/screenshots/my-semester.png)
 
 ## Start locally
 
-Use Node.js 22.13 or later and npm. From the project folder, run:
+Install Node.js **22.13 or newer** and npm. Clone or download this repository, then run these commands from the folder containing `package.json`:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/) in a browser. Vite serves React and mounts the Express assistant API on the same local origin. No account or environment file is needed for the sample-material experience.
+Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/) and select **Try the sample course**. Vite serves the React app and the Express API on the same local origin.
 
-To serve the production build locally:
+<details>
+<summary>Run the production build locally</summary>
 
 ```sh
 npm run build
 npm start
 ```
 
-Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Set the server's `PORT` environment variable to change this port. Run these commands from the project root.
+Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Set the server’s `PORT` environment variable to change the production port.
+
+</details>
 
 ## Try the sample course
 
-1. On **My Semester**, select **Try the sample course**, then open **Binary Search**.
-2. Choose **Teach me from the beginning → 5 minutes → Worked example**, start the session, and step through the array trace.
-3. Finish the lesson and submit the quiz to see your score and feedback. Open **My Progress** to review the saved attempt.
+1. On **My Semester**, select **Try the sample course** and open **Binary Search**.
+2. Choose **Teach me from the beginning → 5 minutes → Worked example**, start the session, and step through the array trace. Study sessions also offer 10- and 20-minute options, a quick summary, and a step-by-step explanation.
+3. Select **Finish lesson & check understanding**, submit the quiz, and review the score and answer explanations.
+4. Open **My Progress** and refresh to see the saved attempt.
 
-A chapter counts toward course progress after a passing assessment. Opening a chapter records a view. Finishing a lesson records study activity. The pass threshold is defined in [src/data/progress.ts](src/data/progress.ts). Progress, preferences, and quiz results are stored per browser and origin.
+Pathify tracks chapter views, finished lessons, and quiz attempts. A chapter counts as assessed after a passing score. Study preferences and quiz history are saved in your browser for the local URL you use.
 
 <details>
 <summary>See the sample chapter and progress screens</summary>
@@ -47,48 +49,92 @@ A chapter counts toward course progress after a passing assessment. Opening a ch
 
 **My Progress after a sample quiz**
 
-![My Progress showing sample course completion and a saved Binary Search quiz result](docs/screenshots/my-progress.png)
+![My Progress showing one of five sample chapters assessed and a saved Binary Search quiz result](docs/screenshots/my-progress.png)
 
 </details>
 
 ## Study from an uploaded PDF
 
-On **My Semester** or a course page, choose **Upload Course Material**, select or name a course, and upload a PDF with selectable text. The server extracts text locally. To generate new content, [configure a live AI provider](#optional-live-ai), review the extracted pages on the course page, confirm that the text may be shared with the provider, and select **Generate AI roadmap**.
+1. On **My Semester** or a course page, select **Upload Course Material**, choose or name a course, and upload a PDF with selectable text.
+2. Pathify extracts the text locally. Review the extracted pages on the course page.
+3. To generate new study materials, [configure a live AI provider](#optional-live-ai), confirm that the extracted text can be shared with that provider, and select **Generate AI roadmap**.
 
-Each generated topic has learning objectives, source pages, lesson formats, and a reviewed quiz. Questions with an unclear or unsupported answer are flagged and excluded from scoring. A quiz is available when at least three questions pass review.
+Generated topics include learning objectives, references to source pages, and lesson formats. Quizzes show answer explanations and exclude questions flagged as unclear or unsupported. A quiz is available when at least three questions pass review.
 
-Uploads are limited to 10 MB, 100 pages, and 60,000 extracted characters. Image-only scans need a separate OCR step before upload. Uploaded metadata and text, generated study materials, and page references are kept in the local `.coursepath-data/` directory. The original PDF is stored locally for the document viewer. Quiz attempts and study preferences use the existing browser progress storage. The app is designed for single-user local development.
+Uploads are limited to **10 MB, 100 pages, and 60,000 extracted characters**. Image-only scans need OCR before upload. Pathify keeps the original PDFs, extracted text, generated study materials, and page references in the local `.coursepath-data/` folder.
 
-## Read and import PDFs from SJTU Canvas
+## Optional SJTU Canvas integration
 
-If you haven't created a `.env` file, copy [`.env.example`](.env.example) to `.env` in the project root. Set `CANVAS_BASE_URL=https://oc.sjtu.edu.cn` and your own `CANVAS_API_TOKEN`, then restart the dev server. **My Semester → SJTU Canvas courses** shows your enrollments. Open a course, choose **Browse Canvas materials**, and select the lecture PDF to import. To read the original pages, choose **Open PDF**. Older imports offer **Reimport original PDF** when the original file was never saved. To generate a learning path, confirm external processing on the course page.
+If you have an authorized SJTU Canvas account, copy [`.env.example`](.env.example) to `.env` in the project root if the file doesn’t already exist. Set these values and restart the dev server:
 
-Pathify imports each selected Canvas file once and keeps the original and its extracted text locally. It lists Canvas page titles for reference and uses only the selected PDF for learning content. Canvas download URLs and credentials stay on the server. Pathify accepts signed redirects from the selected Canvas file to the university’s documented JCloud S3 endpoint. For other verified file storage services, the optional `CANVAS_FILE_ORIGINS` server setting accepts a comma-separated list of exact HTTPS origins. Each file download uses a DNS address checked for public routing, and Canvas authentication headers are confined to the Canvas origin.
+| Variable | Value |
+| --- | --- |
+| `CANVAS_BASE_URL` | `https://oc.sjtu.edu.cn` |
+| `CANVAS_API_TOKEN` | Your own SJTU Canvas personal access token |
 
-This integration is for one local user. A multi-user deployment requires institution-approved Canvas OAuth and per-user authorization and storage.
+On **My Semester → SJTU Canvas courses**, open an enrolled course and select **Browse Canvas materials**. Choose a lecture PDF to import, then use **Open PDF** to view it. Older imports may offer **Reimport original PDF** if the original file was never saved.
 
-## CS301 lecture PDFs
+Pathify saves the selected PDF and its extracted text locally. Canvas page titles may appear for reference. AI study materials use the selected PDF after you confirm external processing.
 
-Use **Open lecture PDF** or **Download PDF** on any chapter in the CS301 roadmap. Each PDF contains a worked example, a step-by-step method, and a practice exercise with a solution. The PDFs, web lessons, and source-linked quiz feedback use the chapter content in [src/data/catalog.json](src/data/catalog.json).
-
-After changing CS301 content, regenerate the bundled PDFs with `python3 scripts/generate-lecture-pdfs.py` in an environment with ReportLab installed. Pass a chapter ID such as `binary-search` to regenerate one PDF. The app serves the generated files from `public/materials/cs301/` without a Python runtime.
+Canvas credentials stay on the server, and the bearer token is sent only to the trusted SJTU Canvas origin. The importer supports signed HTTPS redirects to the university’s JCloud storage endpoint. The optional `CANVAS_FILE_ORIGINS` setting accepts a comma-separated list of exact HTTPS origins for other verified storage services.
 
 ## Optional live AI
 
-Use a server-side `.env` in the project root. If it doesn't exist, copy [`.env.example`](.env.example) to `.env`. Keep your `.env` and credentials local.
+Copy [`.env.example`](.env.example) to `.env` in the project root if the file doesn’t already exist. Keep your credentials in that server-side file and restart `npm run dev` after saving it.
 
 | Variable | OpenDev Credits setting |
-|---|---|
-| `AI_API_KEY` | Your gateway key |
+| --- | --- |
+| `AI_API_KEY` | Your own gateway API key |
 | `AI_BASE_URL` | `https://api.openai-next.com/v1` |
-| `AI_MODEL` | An enabled model ID from your Credits account that supports Chat Completions and JSON mode |
+| `AI_MODEL` | A model enabled in your Credits account that supports Chat Completions and JSON mode |
 
-The backend also supports the official OpenAI endpoint at `https://api.openai.com/v1`, with `gpt-4.1-mini` as its default model. Restart `npm run dev` after saving `.env`.
+For gateway setup and API examples, see the [OpenDev Credits quickstart](https://credits.openai-next.com/guide/quickstart).
+
+Pathify also supports the official OpenAI endpoint at `https://api.openai.com/v1`, with `gpt-4.1-mini` as the app’s default model for that endpoint.
 
 ### Focus Assist
 
-In a lesson, open **I’m Stuck** to see suggested prompts or ask your own question. Conversational Focus Assist is in testing and uses the same provider configuration as PDF generation. The app explains what will be shared before you send a message. Sharing an uploaded lesson’s summary and objectives requires separate consent.
+In a lesson, open **I’m Stuck** to choose a suggested prompt or ask your own question. Conversational Focus Assist is in testing and uses the same provider configuration as PDF generation. The app explains what is shared when you send a message. Sharing an uploaded lesson’s summary and objectives requires separate consent.
+
+### Test the live connection
+
+With the dev server running, check whether the backend loaded an AI configuration:
+
+```sh
+curl -sS http://127.0.0.1:5173/api/assistant/status
+```
+
+A response of `{"configured":true}` means the backend loaded a configuration. To test an actual provider reply, send a sample question from the bundled Binary Search lesson:
+
+```sh
+curl --fail-with-body -sS http://127.0.0.1:5173/api/assistant/chat \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "courseId": "CS301",
+    "chapterId": "binary-search",
+    "prompt": {
+      "kind": "question",
+      "text": "Why does binary search need a sorted array?"
+    }
+  }'
+```
+
+A successful response includes `answer`, `basis`, and `sharedLessonContext`. A `503` means live AI is unavailable because the app has no valid provider configuration. A `502` means the provider request or response validation failed. The built-in sample lessons and quizzes remain available in either case.
+
+## CS301 lecture PDFs
+
+Use **Open lecture PDF** or **Download PDF** from a sample chapter. The PDFs, web lessons, and quiz feedback use the bundled content in [src/data/catalog.json](src/data/catalog.json).
+
+After editing the catalog, regenerate the PDFs in an environment with Python and ReportLab installed:
+
+```sh
+python3 scripts/generate-lecture-pdfs.py
+```
+
+Pass a chapter ID such as `binary-search` to regenerate just that PDF. The app serves the bundled files from `public/materials/cs301/` without a Python runtime.
 
 ## Built with
 
 React, TypeScript, Vite, Express, and PDF.js.
+
+Pathify is a single-user, local-development prototype. A shared deployment would require authentication, per-user data storage, and institution-approved Canvas authorization.
